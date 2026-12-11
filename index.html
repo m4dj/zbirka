@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>m4dj · Zbirka projektov</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --card: rgba(255, 255, 255, 0.04);
+      --card-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top center, #1a1d35 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 18px 60px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: #161925;
+      object-fit: cover;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .refresh-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .refresh-btn:hover {
+      background: var(--card-hover);
+      color: var(--text);
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .item:hover {
+      background: var(--card-hover);
+      border-color: rgba(129, 140, 248, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .icon-box {
+      width: 46px;
+      height: 46px;
+      min-width: 46px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(129, 140, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #c7d2fe;
+      overflow: hidden;
+    }
+
+    .icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .repo-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gh-link {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .gh-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border);
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-size: 1.1rem;
+      transition: transform 0.2s;
+    }
+
+    .item:hover .arrow {
+      transform: translateX(3px);
+      color: var(--accent);
+    }
+
+    .status {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 10px;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      margin-top: 36px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 560px) {
+      .desc {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="profile">
+        <img id="avatar" class="avatar" src="https://github.com/m4dj.png" alt="m4dj" />
+        <div>
+          <h1>Zbirka projektov</h1>
+          <p class="subtitle">Kazalo vseh javnih aplikacij in projektov · m4dj</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="search" class="search-input" type="search" placeholder="Išči po projektih ali opisu …" />
+      <button id="refreshBtn" class="refresh-btn" title="Osveži seznam iz GitHuba">↻ Osveži</button>
+    </div>
+
+    <main id="list" class="list">
+      <div class="status">Nalagam projekte …</div>
+    </main>
+
+    <footer>
+      Seznam se samodejno posodablja iz GitHub repozitorijev uporabnika <strong>m4dj</strong>.
+    </footer>
+  </div>
+
+  <script>
+    const CONFIG = {
+      username: "m4dj",
+      excludeRepos: ["zbirka", "m4dj"], // Repozitoriji, ki se ne prikažejo na seznamu
+      includeForks: false,              // Nastavi na true, če želiš prikazati tudi forke
+      onlyWithWebPage: false,           // Nastavi na true, če želiš samo projekte s spletno stranjo
+      cacheMinutes: 15
+    };
+
+    const CACHE_KEY = `gh_repos_${CONFIG.username}_v1`;
+    const listEl = document.getElementById("list");
+    const searchEl = document.getElementById("search");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    let allRepos = [];
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatTitle(name) {
+      return name
+        .replace(/[-_]+/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
+    function extractEmoji(text) {
+      if (!text) return { emoji: null, cleanText: "" };
+      try {
+        const match = text.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s+(.*)$/u);
+        if (match) {
+          return { emoji: match[1], cleanText: match[2] };
+        }
+      } catch (_) {}
+      return { emoji: null, cleanText: text };
+    }
+
+    function getProjectUrl(repo) {
+      if (repo.homepage && /^https?:\/\//i.test(repo.homepage)) {
+        return { url: repo.homepage, isLive: true };
+      }
+      if (repo.has_pages) {
+        return { url: `https://${CONFIG.username}.github.io/${repo.name}/`, isLive: true };
+      }
+      return { url: repo.html_url, isLive: false };
+    }
+
+    function getIconCandidates(repo, liveUrl, isLive) {
+      const candidates = [
+        `https://raw.githubusercontent.com/${CONFIG.username}/${repo.name}/${repo.default_branch}/icon.png`,
+        `https://raw.githubusercontent.com/${CONFIG.username}/${repo.name}/${repo.default_branch}/favicon.svg`
+      ];
+      if (isLive && liveUrl.includes("github.io")) {
+        const base = liveUrl.endsWith("/") ? liveUrl : `${liveUrl}/`;
+        candidates.push(`${base}favicon.png`, `${base}favicon.ico`);
+      }
+      return candidates;
+    }
+
+    function renderRepos(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const filtered = allRepos.filter((repo) => {
+        const haystack = `${repo.name} ${repo.description || ""}`.toLowerCase();
+        return haystack.includes(q);
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="status">Ni najdenih projektov.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+
+      filtered.forEach((repo) => {
+        const { url, isLive } = getProjectUrl(repo);
+        const { emoji, cleanText } = extractEmoji(repo.description || "");
+        const fallbackChar = emoji || repo.name.charAt(0).toUpperCase();
+        const descText = cleanText || "Brez opisa — klikni za ogled projekta.";
+
+        const card = document.createElement("a");
+        card.className = "item";
+        card.href = url;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+
+        // Ikona (poskusi naložiti sliko iz projekta, sicer emoji / začetnica)
+        const iconBox = document.createElement("div");
+        iconBox.className = "icon-box";
+        const candidates = getIconCandidates(repo, url, isLive);
+        let step = 0;
+
+        const img = document.createElement("img");
+        img.alt = repo.name;
+        img.src = candidates[0];
+        img.onerror = () => {
+          step++;
+          if (step < candidates.length) {
+            img.src = candidates[step];
+          } else {
+            img.onerror = null;
+            iconBox.textContent = fallbackChar;
+          }
+        };
+        iconBox.appendChild(img);
+
+        // Besedilo
+        const content = document.createElement("div");
+        content.className = "content";
+        content.innerHTML = `
+          <div class="title-row">
+            <span class="repo-title">${escapeHtml(formatTitle(repo.name))}</span>
+            ${isLive ? `<span class="badge">Spletna aplikacija</span>` : ""}
+          </div>
+          <p class="desc">${escapeHtml(descText)}</p>
+        `;
+
+        // Desni gumbi (ikona za GitHub kodo + puščica)
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        if (isLive) {
+          const ghBtn = document.createElement("span");
+          ghBtn.className = "gh-link";
+          ghBtn.title = "Odpri izvorno kodo na GitHubu";
+          ghBtn.innerHTML = `
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.38 7.86 10.9.58.1.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>`;
+          ghBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.open(repo.html_url, "_blank", "noopener,noreferrer");
+          });
+          actions.appendChild(ghBtn);
+        }
+
+        const arrow = document.createElement("span");
+        arrow.className = "arrow";
+        arrow.textContent = "→";
+        actions.appendChild(arrow);
+
+        card.appendChild(iconBox);
+        card.appendChild(content);
+        card.appendChild(actions);
+        listEl.appendChild(card);
+      });
+    }
+
+    async function loadRepos(forceRefresh = false) {
+      if (!forceRefresh) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+          if (cached && Date.now() - cached.time < CONFIG.cacheMinutes * 60 * 1000) {
+            allRepos = cached.data;
+            renderRepos(searchEl.value);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      listEl.innerHTML = `<div class="status">Nalagam projekte z GitHuba …</div>`;
+
+      try {
+        const res = await fetch(
+          `https://api.github.com/users/${CONFIG.username}/repos?sort=updated&per_page=100`
+        );
+        if (!res.ok) throw new Error(`GitHub API napaka (${res.status})`);
+        const data = await res.json();
+
+        allRepos = data
+          .filter((r) => !CONFIG.excludeRepos.includes(r.name))
+          .filter((r) => !r.archived)
+          .filter((r) => (CONFIG.includeForks ? true : !r.fork))
+          .filter((r) => (CONFIG.onlyWithWebPage ? r.has_pages || r.homepage : true))
+          // Najprej projekti z vključeno spletno stranjo, nato po datumu zadnje posodobitve
+          .sort((a, b) => {
+            const aLive = a.has_pages || a.homepage ? 1 : 0;
+            const bLive = b.has_pages || b.homepage ? 1 : 0;
+            if (bLive !== aLive) return bLive - aLive;
+            return new Date(b.pushed_at) - new Date(a.pushed_at);
+          });
+
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), data: allRepos }));
+        renderRepos(searchEl.value);
+      } catch (err) {
+        listEl.innerHTML = `<div class="status">Napaka pri nalaganju projektov. Poskusi ponovno čez nekaj minut.</div>`;
+      }
+    }
+
+    searchEl.addEventListener("input", () => renderRepos(searchEl.value));
+    refreshBtn.addEventListener("click", () => loadRepos(true));
+
+    loadRepos();
+  </script>
+</body>
+</html>
