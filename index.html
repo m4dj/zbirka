@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>m4dj · Zbirka projektov</title>
+
+  <!-- Ikona zavihka in bližnjic (računalnik, Android, iPhone/iPad) -->
+  <link rel="icon" type="image/png" sizes="192x192" href="https://github.com/m4dj.png?size=192" />
+  <link rel="icon" type="image/png" sizes="512x512" href="https://github.com/m4dj.png?size=512" />
+  <link rel="shortcut icon" type="image/png" href="https://github.com/m4dj.png?size=192" />
+  <link rel="apple-touch-icon" sizes="180x180" href="https://github.com/m4dj.png?size=180" />
+
+  <!-- Nastavitve videza bližnjice na telefonu -->
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="application-name" content="m4dj Zbirka" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="m4dj Zbirka" />
+
   <style>
     :root {
       --bg: #0b0d14;
@@ -252,10 +267,10 @@
   <div class="container">
     <header>
       <div class="profile">
-        <img id="avatar" class="avatar" src="https://github.com/m4dj.png" alt="m4dj" />
+        <img id="avatar" class="avatar" src="https://github.com/m4dj.png?size=200" alt="m4dj" />
         <div>
-          <h1>Zbirka projektov m4dj</h1>
-          <p class="subtitle">Kazalo vseh mojih javnih aplikacij in projektov · m4dj</p>
+          <h1>Zbirka projektov</h1>
+          <p class="subtitle">Kazalo vseh javnih aplikacij in projektov · m4dj</p>
         </div>
       </div>
     </header>
@@ -277,9 +292,9 @@
   <script>
     const CONFIG = {
       username: "m4dj",
-      excludeRepos: ["zbirka", "m4dj"], // Repozitoriji, ki se ne prikažejo na seznamu
-      includeForks: false,              // Nastavi na true, če želiš prikazati tudi forke
-      onlyWithWebPage: false,           // Nastavi na true, če želiš samo projekte s spletno stranjo
+      excludeRepos: ["zbirka", "m4dj"],
+      includeForks: false,
+      onlyWithWebPage: false,
       cacheMinutes: 15
     };
 
@@ -364,7 +379,6 @@
         card.target = "_blank";
         card.rel = "noopener noreferrer";
 
-        // Ikona (poskusi naložiti sliko iz projekta, sicer emoji / začetnica)
         const iconBox = document.createElement("div");
         iconBox.className = "icon-box";
         const candidates = getIconCandidates(repo, url, isLive);
@@ -384,7 +398,6 @@
         };
         iconBox.appendChild(img);
 
-        // Besedilo
         const content = document.createElement("div");
         content.className = "content";
         content.innerHTML = `
@@ -395,7 +408,6 @@
           <p class="desc">${escapeHtml(descText)}</p>
         `;
 
-        // Desni gumbi (ikona za GitHub kodo + puščica)
         const actions = document.createElement("div");
         actions.className = "actions";
 
@@ -453,7 +465,6 @@
           .filter((r) => !r.archived)
           .filter((r) => (CONFIG.includeForks ? true : !r.fork))
           .filter((r) => (CONFIG.onlyWithWebPage ? r.has_pages || r.homepage : true))
-          // Najprej projekti z vključeno spletno stranjo, nato po datumu zadnje posodobitve
           .sort((a, b) => {
             const aLive = a.has_pages || a.homepage ? 1 : 0;
             const bLive = b.has_pages || b.homepage ? 1 : 0;
