@@ -4,12 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>m4dj · Zbirka projektov m4dj</title>
+  <meta name="description" content="Kazalo vseh javnih aplikacij in projektov uporabnika m4dj na GitHubu." />
+  <meta property="og:title" content="m4dj · Zbirka projektov m4dj" />
+  <meta property="og:description" content="Kazalo vseh javnih aplikacij in projektov uporabnika m4dj na GitHubu." />
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="./manifest.webmanifest" />
 
   <!-- Ikona zavihka in bližnjic (računalnik, Android, iPhone/iPad) -->
-  <link rel="icon" type="image/png" sizes="192x192" href="https://github.com/m4dj.png?size=192" />
-  <link rel="icon" type="image/png" sizes="512x512" href="https://github.com/m4dj.png?size=512" />
-  <link rel="shortcut icon" type="image/png" href="https://github.com/m4dj.png?size=192" />
-  <link rel="apple-touch-icon" sizes="180x180" href="https://github.com/m4dj.png?size=180" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./pwa-512x512.png" />
+  <link rel="shortcut icon" type="image/png" href="./pwa-192x192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 
   <!-- Nastavitve videza bližnjice na telefonu -->
   <meta name="theme-color" content="#0b0d14" />
@@ -256,6 +262,106 @@
       color: var(--muted);
     }
 
+    .install-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      background: var(--accent-soft);
+      color: #e0e7ff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .install-btn:hover {
+      background: rgba(129, 140, 248, 0.28);
+      border-color: rgba(129, 140, 248, 0.55);
+      color: #fff;
+    }
+
+    .install-btn[hidden] {
+      display: none;
+    }
+
+    .offline-banner {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.92);
+      color: #111827;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .offline-banner[hidden] {
+      display: none;
+    }
+
+    .ios-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(5, 7, 12, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .ios-modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .ios-modal {
+      width: 100%;
+      max-width: 360px;
+      padding: 20px;
+      border-radius: 16px;
+      background: #141827;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .ios-modal h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .ios-modal p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .ios-modal button {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .ios-modal button:hover {
+      background: var(--card-hover);
+    }
+
     @media (max-width: 560px) {
       .desc {
         white-space: normal;
@@ -267,12 +373,20 @@
   <div class="container">
     <header>
       <div class="profile">
-        <img id="avatar" class="avatar" src="https://github.com/m4dj.png?size=200" alt="m4dj" />
+        <img id="avatar" class="avatar" src="./pwa-192x192.png" alt="m4dj" />
         <div>
           <h1>Zbirka projektov m4dj</h1>
           <p class="subtitle">Kazalo vseh mojih javnih aplikacij in projektov</p>
         </div>
       </div>
+      <button id="installBtn" class="install-btn" type="button" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M5 21h14" />
+        </svg>
+        Namesti aplikacijo
+      </button>
     </header>
 
     <div class="controls">
@@ -287,6 +401,21 @@
     <footer>
       Seznam se samodejno posodablja iz GitHub repozitorijev uporabnika <strong>m4dj</strong>.
     </footer>
+  </div>
+
+  <div id="offlineBanner" class="offline-banner" role="status" hidden>
+    Brez povezave — prikazani so shranjeni podatki.
+  </div>
+
+  <div id="iosModal" class="ios-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="iosModalTitle" hidden>
+    <div class="ios-modal">
+      <h2 id="iosModalTitle">Namestitev na iPhone / iPad</h2>
+      <p>
+        1. Tapni gumb <strong>Deli</strong> v vrstici brskalnika Safari.<br />
+        2. Pomakni se navzdol in izberi <strong>Dodaj na začetni zaslon</strong>.
+      </p>
+      <button id="iosModalClose" type="button">Zapri</button>
+    </div>
   </div>
 
   <script>
@@ -483,6 +612,74 @@
     refreshBtn.addEventListener("click", () => loadRepos(true));
 
     loadRepos();
+
+    // PWA: registracija service workerja za takojšnji zagon in delo brez povezave
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      });
+    }
+
+    // PWA: gumb za namestitev (Android/Chromium in navodila za iOS Safari)
+    const installBtn = document.getElementById("installBtn");
+    const iosModal = document.getElementById("iosModal");
+    const iosModalClose = document.getElementById("iosModalClose");
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+    let deferredInstallPrompt = null;
+
+    if (!isStandalone && isIOS) {
+      installBtn.hidden = false;
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone) {
+        installBtn.hidden = false;
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installBtn.hidden = true;
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") {
+          installBtn.hidden = true;
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+      if (isIOS) {
+        iosModal.hidden = false;
+      }
+    });
+
+    iosModalClose.addEventListener("click", () => {
+      iosModal.hidden = true;
+    });
+
+    iosModal.addEventListener("click", (e) => {
+      if (e.target === iosModal) {
+        iosModal.hidden = true;
+      }
+    });
+
+    // PWA: obvestilo ob izgubi internetne povezave
+    const offlineBanner = document.getElementById("offlineBanner");
+    function updateOnlineStatus() {
+      offlineBanner.hidden = navigator.onLine;
+    }
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+    updateOnlineStatus();
   </script>
 </body>
 </html>

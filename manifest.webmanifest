@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Zbirka projektov m4dj",
+  "short_name": "m4dj Zbirka",
+  "description": "Kazalo vseh javnih aplikacij in projektov uporabnika m4dj na GitHubu.",
+  "lang": "sl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0b0d14",
+  "background_color": "#0b0d14",
+  "icons": [
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
