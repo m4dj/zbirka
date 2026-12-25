@@ -470,14 +470,30 @@
       return { url: repo.html_url, isLive: false };
     }
 
+    const FALLBACK_EMOJI = {
+      trailsight: "⛰️",
+      weather: "🌤️"
+    };
+
     function getIconCandidates(repo, liveUrl, isLive) {
+      const raw = `https://raw.githubusercontent.com/${CONFIG.username}/${repo.name}/${repo.default_branch}`;
       const candidates = [
-        `https://raw.githubusercontent.com/${CONFIG.username}/${repo.name}/${repo.default_branch}/icon.png`,
-        `https://raw.githubusercontent.com/${CONFIG.username}/${repo.name}/${repo.default_branch}/favicon.svg`
+        `${raw}/icon.png`,
+        `${raw}/icon-192.png`,
+        `${raw}/pwa-192x192.png`,
+        `${raw}/public/pwa-192x192.png`,
+        `${raw}/icons/pwa-192x192.png`,
+        `${raw}/public/apple-touch-icon.png`,
+        `${raw}/icons/apple-touch-icon.png`,
+        `${raw}/apple-touch-icon.png`,
+        `${raw}/icon.svg`,
+        `${raw}/public/icon.svg`,
+        `${raw}/icons/icon.svg`,
+        `${raw}/favicon.svg`
       ];
       if (isLive && liveUrl.includes("github.io")) {
         const base = liveUrl.endsWith("/") ? liveUrl : `${liveUrl}/`;
-        candidates.push(`${base}favicon.png`, `${base}favicon.ico`);
+        candidates.push(`${base}pwa-192x192.png`, `${base}icon-192.png`, `${base}favicon.png`, `${base}favicon.ico`);
       }
       return candidates;
     }
@@ -499,7 +515,10 @@
       filtered.forEach((repo) => {
         const { url, isLive } = getProjectUrl(repo);
         const { emoji, cleanText } = extractEmoji(repo.description || "");
-        const fallbackChar = emoji || repo.name.charAt(0).toUpperCase();
+        const fallbackChar =
+          emoji ||
+          FALLBACK_EMOJI[repo.name.toLowerCase()] ||
+          repo.name.charAt(0).toUpperCase();
         const descText = cleanText || "Brez opisa — klikni za ogled projekta.";
 
         const card = document.createElement("a");
@@ -510,22 +529,25 @@
 
         const iconBox = document.createElement("div");
         iconBox.className = "icon-box";
+        iconBox.textContent = fallbackChar;
         const candidates = getIconCandidates(repo, url, isLive);
         let step = 0;
 
         const img = document.createElement("img");
         img.alt = repo.name;
-        img.src = candidates[0];
+        img.onload = () => {
+          iconBox.textContent = "";
+          iconBox.appendChild(img);
+        };
         img.onerror = () => {
           step++;
           if (step < candidates.length) {
             img.src = candidates[step];
           } else {
             img.onerror = null;
-            iconBox.textContent = fallbackChar;
           }
         };
-        iconBox.appendChild(img);
+        img.src = candidates[0];
 
         const content = document.createElement("div");
         content.className = "content";

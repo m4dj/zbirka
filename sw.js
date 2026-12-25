@@ -1,4 +1,4 @@
-const SHELL_CACHE = "m4dj-zbirka-shell-v1";
+const SHELL_CACHE = "m4dj-zbirka-shell-v2";
 const API_CACHE = "m4dj-zbirka-api-v1";
 
 const SHELL_ASSETS = [
