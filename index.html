@@ -362,6 +362,112 @@
       background: var(--card-hover);
     }
 
+    .install-action {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #c7d2fe;
+      background: var(--accent-soft);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .install-action:hover,
+    .install-action:focus-visible {
+      color: #fff;
+      background: rgba(129, 140, 248, 0.3);
+      border-color: rgba(129, 140, 248, 0.6);
+      outline: none;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-header .icon-box {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      font-size: 1.2rem;
+    }
+
+    .modal-title-wrap {
+      min-width: 0;
+    }
+
+    .modal-header h2 {
+      margin-bottom: 2px;
+    }
+
+    .modal-url {
+      color: var(--muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0 0 16px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .modal-steps strong {
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      background: var(--accent-soft);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .modal-btn-primary:hover {
+      background: rgba(129, 140, 248, 0.3);
+      border-color: rgba(129, 140, 248, 0.65);
+    }
+
+    .ios-modal button.copy-success {
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.4);
+      background: rgba(52, 211, 153, 0.12);
+    }
+
     @media (max-width: 560px) {
       .desc {
         white-space: normal;
@@ -415,6 +521,26 @@
         2. Pomakni se navzdol in izberi <strong>Dodaj na začetni zaslon</strong>.
       </p>
       <button id="iosModalClose" type="button">Zapri</button>
+    </div>
+  </div>
+
+  <div id="projectInstallModal" class="ios-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="projModalTitle" hidden>
+    <div class="ios-modal">
+      <div class="modal-header">
+        <div id="projModalIcon" class="icon-box"></div>
+        <div class="modal-title-wrap">
+          <h2 id="projModalTitle">Namesti aplikacijo</h2>
+          <p id="projModalUrl" class="modal-url"></p>
+        </div>
+      </div>
+      <ol id="projModalSteps" class="modal-steps"></ol>
+      <div class="modal-actions">
+        <a id="projOpenLink" class="modal-btn-primary" href="#" target="_blank" rel="noopener noreferrer">
+          Odpri aplikacijo →
+        </a>
+        <button id="projCopyBtn" type="button">Kopiraj povezavo</button>
+        <button id="projModalClose" type="button">Zapri</button>
+      </div>
     </div>
   </div>
 
@@ -576,12 +702,37 @@
             window.open(repo.html_url, "_blank", "noopener,noreferrer");
           });
           actions.appendChild(ghBtn);
-        }
 
-        const arrow = document.createElement("span");
-        arrow.className = "arrow";
-        arrow.textContent = "→";
-        actions.appendChild(arrow);
+          const installAction = document.createElement("span");
+          installAction.className = "install-action";
+          installAction.setAttribute("role", "button");
+          installAction.setAttribute("tabindex", "0");
+          installAction.setAttribute("aria-label", `Namesti ${formatTitle(repo.name)} kot aplikacijo`);
+          installAction.title = "Kako namestiti kot spletno aplikacijo";
+          installAction.innerHTML = `
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>`;
+          const triggerInstallGuide = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openProjectInstallModal(repo, url, iconBox, fallbackChar);
+          };
+          installAction.addEventListener("click", triggerInstallGuide);
+          installAction.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              triggerInstallGuide(e);
+            }
+          });
+          actions.appendChild(installAction);
+        } else {
+          const arrow = document.createElement("span");
+          arrow.className = "arrow";
+          arrow.textContent = "→";
+          actions.appendChild(arrow);
+        }
 
         card.appendChild(iconBox);
         card.appendChild(content);
@@ -690,6 +841,104 @@
 
     iosModal.addEventListener("click", (e) => {
       if (e.target === iosModal) {
+        iosModal.hidden = true;
+      }
+    });
+
+    // PWA: okno z navodili za namestitev posameznega projekta
+    const projectInstallModal = document.getElementById("projectInstallModal");
+    const projModalIcon = document.getElementById("projModalIcon");
+    const projModalTitle = document.getElementById("projModalTitle");
+    const projModalUrl = document.getElementById("projModalUrl");
+    const projModalSteps = document.getElementById("projModalSteps");
+    const projOpenLink = document.getElementById("projOpenLink");
+    const projCopyBtn = document.getElementById("projCopyBtn");
+    const projModalClose = document.getElementById("projModalClose");
+    let currentProjectUrl = "";
+    let copyResetTimer = null;
+
+    function openProjectInstallModal(repo, url, sourceIconBox, fallbackChar) {
+      currentProjectUrl = url;
+      projModalTitle.textContent = formatTitle(repo.name);
+      projModalUrl.textContent = url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+      projOpenLink.href = url;
+
+      projModalIcon.textContent = "";
+      const existingImg = sourceIconBox.querySelector("img");
+      if (existingImg) {
+        const clonedImg = existingImg.cloneNode(false);
+        projModalIcon.appendChild(clonedImg);
+      } else {
+        projModalIcon.textContent = fallbackChar;
+      }
+
+      if (isIOS) {
+        projModalSteps.innerHTML = `
+          <li>1. Tapni <strong>Odpri aplikacijo</strong> spodaj.</li>
+          <li>2. V Safariju tapni gumb <strong>Deli</strong> in izberi <strong>Dodaj na začetni zaslon</strong>.</li>
+        `;
+      } else {
+        projModalSteps.innerHTML = `
+          <li>1. Tapni <strong>Odpri aplikacijo</strong> spodaj.</li>
+          <li>2. V brskalniku tapni <strong>tri pikice (⋮)</strong> zgoraj desno in izberi <strong>Namesti aplikacijo</strong> ali <strong>Dodaj na začetni zaslon</strong>.</li>
+        `;
+      }
+
+      projCopyBtn.textContent = "Kopiraj povezavo";
+      projCopyBtn.classList.remove("copy-success");
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+        copyResetTimer = null;
+      }
+
+      projectInstallModal.hidden = false;
+    }
+
+    async function copyProjectUrl() {
+      if (!currentProjectUrl) return;
+      let copied = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(currentProjectUrl);
+          copied = true;
+        } catch (_) {}
+      }
+      if (!copied) {
+        const area = document.createElement("textarea");
+        area.value = currentProjectUrl;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch (_) {}
+        document.body.removeChild(area);
+      }
+      if (copied) {
+        projCopyBtn.textContent = "✓ Povezava kopirana";
+        projCopyBtn.classList.add("copy-success");
+        if (copyResetTimer) clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => {
+          projCopyBtn.textContent = "Kopiraj povezavo";
+          projCopyBtn.classList.remove("copy-success");
+        }, 2200);
+      }
+    }
+
+    projCopyBtn.addEventListener("click", copyProjectUrl);
+    projModalClose.addEventListener("click", () => {
+      projectInstallModal.hidden = true;
+    });
+    projectInstallModal.addEventListener("click", (e) => {
+      if (e.target === projectInstallModal) {
+        projectInstallModal.hidden = true;
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        projectInstallModal.hidden = true;
         iosModal.hidden = true;
       }
     });
