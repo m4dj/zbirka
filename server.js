@@ -18,7 +18,8 @@ const STATIC_FILES = new Map([
   ["/pwa-192x192.png", { file: "pwa-192x192.png", type: "image/png", cache: "public, max-age=86400" }],
   ["/pwa-512x512.png", { file: "pwa-512x512.png", type: "image/png", cache: "public, max-age=86400" }],
   ["/pwa-maskable-512x512.png", { file: "pwa-maskable-512x512.png", type: "image/png", cache: "public, max-age=86400" }],
-  ["/apple-touch-icon.png", { file: "apple-touch-icon.png", type: "image/png", cache: "public, max-age=86400" }]
+  ["/apple-touch-icon.png", { file: "apple-touch-icon.png", type: "image/png", cache: "public, max-age=86400" }],
+  ["/og-image.png", { file: "og-image.png", type: "image/png", cache: "public, max-age=86400" }]
 ]);
 
 for (const [route, meta] of STATIC_FILES.entries()) {
